@@ -1266,11 +1266,13 @@ ul.rk>li .ans .ansx{display:block;margin-top:.7rem;-webkit-appearance:none;appea
 /* 29.12.26 phone fixes from Jona's screenshot: header no wider than the panels under it, date tucked under the title
    instead of its own row, no stuck underline after a tap */
 @media (max-width:640px){
-  .hbar{margin-left:0;margin-right:0;flex-wrap:wrap}
+  .hbar{flex-wrap:wrap}
   .hbar h1{font-size:clamp(22px,7vw,27px)}
   .hbar .hsince{flex-basis:100%;margin:-.5rem 0 0 calc(40px + .75rem);text-align:left}
 }
 @media (hover:none){.hsl li:hover{text-decoration:none}}
+
+html,body{margin:0}
 </style>
 </head><body>
 <div class="wrap">
