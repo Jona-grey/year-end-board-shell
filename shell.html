@@ -1262,6 +1262,15 @@ ul.rk>li .ans.err{border-left-color:var(--copper);color:var(--soft)}
 ul.rk>li .ans .ansx{display:block;margin-top:.7rem;-webkit-appearance:none;appearance:none;background:none;border:0;padding:0;cursor:pointer;
   font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .say.ask:disabled{opacity:.5}
+
+/* 29.12.26 phone fixes from Jona's screenshot: header no wider than the panels under it, date tucked under the title
+   instead of its own row, no stuck underline after a tap */
+@media (max-width:640px){
+  .hbar{margin-left:0;margin-right:0;flex-wrap:wrap}
+  .hbar h1{font-size:clamp(22px,7vw,27px)}
+  .hbar .hsince{flex-basis:100%;margin:-.5rem 0 0 calc(40px + .75rem);text-align:left}
+}
+@media (hover:none){.hsl li:hover{text-decoration:none}}
 </style>
 </head><body>
 <div class="wrap">
@@ -1394,7 +1403,7 @@ function paintHead(){
     const mine=o.filter(t=>t.p===x.id), l=mine.filter(t=>t.late).length;
     const hrs=Math.round(mine.reduce((a,t)=>a+t.mins,0)/6)/10;
     const cls=l?'dn':mine.length?'flat':'up', txt=l?l+' late':mine.length?hrs+'h':'clear';
-    return `<li data-goto-tab="${x.id}" title="Open ${esc(x.name)}"><span class="mN">${esc(x.name)}</span><span class="mV">${mine.length}</span><span class="mD ${cls}">${txt}</span></li>`}).join('');
+    return `<li data-goto-tab="${x.id}" title="Open ${esc(x.name)}"><span class="mN">${esc(({money:'Money',drifter:'Drifter',mentor:'Mentor',house:'Cleanup'})[x.id]||x.name)}</span><span class="mV">${mine.length}</span><span class="mD ${cls}">${txt}</span></li>`}).join('');
   /* tile counts */
   TABS.forEach(x=>{const tb=document.getElementById('t-'+x.id);if(!tb)return;const i=tb.querySelector('.nm i');
     const n=x.id==='today'?o.length:o.filter(t=>t.p===x.id).length;i.textContent=n||''});
