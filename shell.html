@@ -1273,6 +1273,8 @@ ul.rk>li .ans .ansx{display:block;margin-top:.7rem;-webkit-appearance:none;appea
 @media (hover:none){.hsl li:hover{text-decoration:none}}
 
 html,body{margin:0}
+.btn{font:inherit;font-size:.85rem;padding:.45rem .9rem;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;margin-right:.4rem}
+.btn[data-approve-all="1"]{background:#F5451E;border-color:#F5451E;color:#fff}
 </style>
 </head><body>
 <div class="wrap">
@@ -1547,9 +1549,19 @@ function project(x){
 }
 function house(){
   const hold=P.find(q=>q.id==='hold'), mine=ALL.filter(t=>t.p==='house');
-  return `<div class="ptitle"><h2>Housekeeping</h2><p class="note">Done 29.12.26: your chats now live in 10 workspaces, each told to read this board first and report back. Deletes wait for your OK on the LYRA page.</p></div>
-  ${section('Ranked for today',mine.length+' open',`<ul class="rk">${mine.map((t,i)=>row(t,i+1)).join('')}</ul>`,'s-now')}
+  const L=(typeof LY!=='undefined')?LY:{workspaces:[],deletes:[],worth:[]};
+  const dels=L.deletes||[], ok=dels.filter(x=>done['del:'+x.id]).length;
+  const cl=u=>'https://claude.ai/chat/'+u;
+  const delRows=dels.map((x,i)=>{const k='del:'+x.id,on=!!done[k],id='dl'+i;
+    return `<li class="${on?'done':''}"><input type="checkbox" id="${id}" ${on?'checked':''} data-done="${esc(k)}"><label for="${id}"><a href="${esc(cl(x.id))}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="lab">${esc(x.d||'')}</span><br><small>${esc(x.why||'')}</small></label></li>`}).join('');
+  const went=(L.workspaces||[]).map(w=>`<details><summary>${esc(w.name)} <span class="lab">${w.chats.length}</span></summary><ul class="rk">${w.chats.map(c=>`<li class="nt"><label>${c.id?`<a href="${esc(cl(c.id))}" target="_blank" rel="noopener">${esc(c.t)}</a>`:esc(c.t)}<br><small>${esc(c.what||'')}</small></label></li>`).join('')}</ul></details>`).join('');
+  const worth=(L.worth||[]).map(h=>`<li class="nt"><label>${h}</label></li>`).join('');
+  return `<div class="ptitle"><h2>Housekeeping</h2><p class="note">Everything from the LYRA page lives here now. Tick a chat to approve deleting it; nothing goes until you tick it. Deleting is permanent.</p></div>
+  ${section('Approve deletes',ok+' of '+dels.length+' approved',`<p class="note"><button type="button" class="btn" data-approve-all="1">Approve all ${dels.length}</button> <button type="button" class="btn" data-approve-all="0">Clear</button></p><ul class="rk">${delRows}</ul>`,'s-now')}
+  ${section('Worth keeping','Saved before any delete',`<ul class="rk">${worth}</ul>`)}
+  ${section('Where your chats went','By workspace',went)}
   ${section('Your workspaces','Open one',links(WS))}
+  ${mine.length?section('Ranked for today',mine.length+' open',`<ul class="rk">${mine.map((t,i)=>row(t,i+1)).join('')}</ul>`):''}
   ${section('LYRA','Cleanup and upkeep',links(LYRA))}
   ${hold?section('On hold','Parked on purpose',`<ul class="rk">${hold.also.map(a=>`<li class="nt"><span class="tag t-note">Parked</span><label>${esc(a)}</label></li>`).join('')}</ul>${links(hold.links)}`):''}`;
 }
@@ -1568,12 +1580,15 @@ function toast(m){let t=document.getElementById('yebToast');if(!t){t=document.cr
   t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),1800)}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;
   const k=c.dataset.done;if(c.checked)done[k]=new Date().toISOString().slice(0,10);else delete done[k];save();
-  const y=scrollY;paint();scrollTo(0,y);toast(c.checked?'Marked done on this phone':'Back on the list')});
+  const y=scrollY;paint();scrollTo(0,y);toast(k.startsWith('del:')?(c.checked?'Approved to delete':'Not approved'):(c.checked?'Marked done on this phone':'Back on the list'))});
 document.addEventListener('click',async e=>{
   const s=e.target.closest('[data-say]');
   if(s){e.preventDefault();const txt=s.dataset.say;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(er){}
     if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.style.fontSize='16px';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(er){}ta.remove()}
     toast(ok?'Copied. Paste it into the chat':'Copy failed. Long-press to select');return}
+  const aa=e.target.closest('[data-approve-all]');
+  if(aa&&typeof LY!=='undefined'){const on=aa.dataset.approveAll==='1',d=new Date().toISOString().slice(0,10);
+    (LY.deletes||[]).forEach(x=>{if(on)done['del:'+x.id]=d;else delete done['del:'+x.id]});save();const y=scrollY;paint();scrollTo(0,y);toast(on?'All approved':'Approvals cleared');return}
   const ap=e.target.closest('[data-apply]');
   if(ap){const [o,l]=ap.dataset.apply.split('|');FS.ord=o;FS.lyra=l==='true';const y=scrollY;paint();scrollTo(0,y);toast('Plan applied');return}
   const f=e.target.closest('.fq button');
